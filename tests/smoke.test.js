@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { cn } from "../src/lib/utils.js";
 import {
   PROJECT_CATEGORIES,
@@ -83,6 +85,42 @@ describe("Smoke & Unit Test Suite — Portfolio Core", () => {
         copy: "Production-grade timber and lumber inventory management platform.",
       };
       assert.equal(isValidProject(woodInventoryProject), true);
+
+      const fgrParfumsProject = {
+        name: "FGR Parfums",
+        type: "Full Stack",
+        year: "2026",
+        tone: "acid",
+        image: "/img/fgr-parfums.webp",
+        width: 1280,
+        height: 720,
+        link: "https://fgr-parfums.vercel.app/",
+        stack: ["Next.js", "React", "Typescript", "Tailwind", "Supabase"],
+        copy: "Artisanal perfumery e-commerce storefront and bespoke studio featuring an interactive fragrance notes catalog, EN/ID localization, structured WhatsApp checkout, and a Supabase-backed admin CMS.",
+      };
+      assert.equal(isValidProject(fgrParfumsProject), true);
+    });
+
+    it("should include FGR Parfums immediately after Voney with its preview asset", () => {
+      const appSource = fs.readFileSync(path.resolve("src/App.jsx"), "utf8");
+      const voneyIdx = appSource.indexOf('name: "Voney"');
+      const fgrIdx = appSource.indexOf('name: "FGR Parfums"');
+      const dynoIdx = appSource.indexOf('name: "Dyno Graphy"');
+
+      assert.ok(voneyIdx !== -1, "Voney entry should exist in src/App.jsx");
+      assert.ok(fgrIdx !== -1, "FGR Parfums entry should exist in src/App.jsx");
+      assert.ok(dynoIdx !== -1, "Dyno Graphy entry should exist in src/App.jsx");
+      assert.ok(
+        voneyIdx < fgrIdx && fgrIdx < dynoIdx,
+        "FGR Parfums must be positioned immediately after Voney and before Dyno Graphy"
+      );
+      assert.match(appSource, /link:\s*"https:\/\/fgr-parfums\.vercel\.app\/"/);
+      assert.match(appSource, /image:\s*"\/img\/fgr-parfums\.webp"/);
+      assert.equal(
+        fs.existsSync(path.resolve("public/img/fgr-parfums.webp")),
+        true,
+        "public/img/fgr-parfums.webp must exist"
+      );
     });
 
     it("should reject an invalid Project object missing required fields", () => {
